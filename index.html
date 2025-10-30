@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Brian Gori — Software / Web Developer</title>
+
+<!-- Fonts & icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<style>
+  :root{
+    --bg:#07080b;
+    --muted:#98a4b3;
+    --text:#e6eef8;
+    --accent:#8b5cf6;
+    --accent-2:#7c3aed;
+    --accent-alt:#2ea6ff;
+    --glass:rgba(255,255,255,0.03);
+    --max-width:1200px;
+  }
+  .light{
+    --bg:#f6f8fb;
+    --muted:#5f6b7a;
+    --text:#071124;
+    --accent:var(--accent-alt);
+    --accent-2:#66b8ff;
+    --glass:rgba(0,0,0,0.03);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg), #071022);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+
+  /* top progress bar */
+  #progress { position: fixed; left:0; top:0; height:4px; width:0; z-index:9999; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition: width .08s linear; }
+
+  /* sticky header */
+  header { position: fixed; left:0; right:0; top:12px; z-index:1000; display:flex; justify-content:center; pointer-events:none; }
+  .nav-wrap { pointer-events:auto; max-width:var(--max-width); width:calc(100% - 24px); margin:0 12px; display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border-radius:12px; }
+  .brand { display:flex; gap:12px; align-items:center; text-decoration:none; color:inherit; }
+  .logo { width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:800; }
+  nav.topnav { display:flex; gap:10px; align-items:center; }
+  .nav-link { padding:8px 10px; border-radius:8px; color:var(--muted); text-decoration:none; font-weight:600; transition: .18s; }
+  .nav-link.active { background:var(--glass); color:var(--text); }
+  .controls { display:flex; gap:8px; align-items:center; }
+  .btn { background:linear-gradient(90deg,var(--accent),var(--accent-2)); color:#fff; padding:8px 12px; border-radius:10px; border:none; cursor:pointer; font-weight:700; }
+  .ghost { background:transparent; border:1px solid rgba(255,255,255,0.06); padding:8px 10px; border-radius:8px; color:var(--muted); cursor:pointer; }
+
+  /* full-page scroll container uses body scroll and scroll-snap */
+  html { scroll-behavior: smooth; }
+  body { scroll-snap-type: y mandatory; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+  /* each section fills viewport */
+  section { min-height:100vh; padding:80px 20px; display:flex; align-items:center; scroll-snap-align: start; }
+  @media (max-width:720px){ section { padding:48px 16px; } header { top:8px; } }
+
+  /* HERO layout */
+  .hero-inner { width:100%; display:grid; grid-template-columns:1fr 520px; gap:36px; align-items:center; }
+  @media (max-width:1100px){ .hero-inner { grid-template-columns:1fr 420px } }
+  @media (max-width:820px){ .hero-inner { grid-template-columns:1fr; } .hero-right { order:2 } }
+
+  .eyebrow { color:var(--muted); font-weight:700; }
+  h1 { font-size: clamp(28px, 4vw, 44px); margin:8px 0; line-height:1.02; }
+  .highlight { color:var(--accent); background:linear-gradient(90deg, rgba(139,92,246,0.12), transparent); padding:4px 10px; border-radius:10px; font-weight:800; }
+  .typing { color:var(--muted); min-height:28px; margin:12px 0; }
+  .lead { color:var(--muted); max-width:60ch; line-height:1.6; }
+
+  .hero-cta { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+  .small-meta { color:var(--muted); margin-top:16px; }
+
+  /* image (right) */
+  .hero-right { display:flex; align-items:center; justify-content:center; gap:12px; flex-direction:column; }
+  .profile-img { width:460px; max-width:100%; height:520px; object-fit:cover; border-radius:16px; border:5px solid rgba(255,255,255,0.04); box-shadow:0 30px 80px rgba(2,6,23,0.7); transform:translateY(0); animation:float 6s ease-in-out infinite; }
+  @media (max-width:1100px){ .profile-img { height:420px } }
+  @media (max-width:820px){ .profile-img { width:320px; height:320px; border-radius:999px } }
+  @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)} }
+
+  /* arrow */
+  .down-area { margin-top:18px; display:flex; justify-content:flex-start; }
+  .arrow-btn { width:48px; height:48px; border-radius:999px; border:1px solid rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center; cursor:pointer; background:transparent; color:var(--muted); }
+  .arrow-anim { animation: bounce 1.6s infinite; }
+  @keyframes bounce { 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(8px) } }
+
+  /* About */
+  .about-inner { max-width:840px; color:var(--muted); line-height:1.7; }
+
+  /* Skills */
+  .skills-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; width:100%; margin-top:18px; }
+  .skill { display:flex; gap:12px; align-items:center; padding:10px; border-radius:10px; }
+  .skill .icon { width:44px; height:44px; display:flex; align-items:center; justify-content:center; border-radius:10px; background:linear-gradient(135deg, rgba(139,92,246,0.12), rgba(124,58,237,0.08)); color:var(--accent); font-size:22px; }
+  .skill h4 { margin:0; font-size:1rem; color:var(--text); }
+  .bar-wrap { background:rgba(255,255,255,0.03); border-radius:999px; height:10px; overflow:hidden; flex:1; margin-left:8px; }
+  .bar { height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition: width 1.2s cubic-bezier(.2,.9,.2,1); }
+
+  /* Projects */
+  .projects-list { display:flex; flex-direction:column; gap:28px; margin-top:18px; width:100%; }
+  .project-row { display:grid; grid-template-columns:420px 1fr; gap:20px; align-items:center; }
+  .project-thumb { width:100%; height:260px; object-fit:cover; border-radius:12px; box-shadow:0 18px 50px rgba(2,6,23,0.6); }
+  .project-content h3 { margin:0 0 6px; color:var(--accent); }
+  .project-meta { color:var(--muted); font-size:0.95rem; margin-bottom:8px; }
+  .project-actions { display:flex; gap:10px; margin-top:10px; }
+  .project-row.reverse { grid-template-columns:1fr 420px; }
+  @media (max-width:900px){ .project-row, .project-row.reverse { grid-template-columns:1fr; } .project-thumb { height:220px; } }
+
+  /* Contact */
+  .contact-inner { max-width:720px; color:var(--muted); }
+  .contact-actions { display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; }
+
+  /* Footer */
+  footer { text-align:center; color:var(--muted); padding:36px 0; }
+
+  /* Fade helper */
+  .fade { opacity:0; transform:translateY(14px); transition:opacity .6s, transform .6s; }
+  .fade.show { opacity:1; transform:none; }
+
+  /* accessibility focus */
+  body.user-is-tabbing button:focus, body.user-is-tabbing a:focus { outline: 3px solid rgba(139,92,246,0.35); outline-offset: 3px; }
+
+  /* small screen tweaks */
+  @media (max-width:640px){
+    .nav-wrap { padding:4px 8px; }
+    .nav-link { padding:6px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- progress bar -->
+<div id="progress" aria-hidden="true"></div>
+
+<!-- sticky header -->
+<header>
+  <div class="nav-wrap" role="navigation" aria-label="Main navigation">
+    <a class="brand" href="#home" onclick="scrollToSection('home')">
+      <div class="logo">BG</div>
+      <div style="line-height:1">
+        <div style="font-weight:800">Brian Gori</div>
+        <div style="font-size:12px;color:var(--muted)">Software / Web Developer</div>
+      </div>
+    </a>
+
+    <nav class="topnav" id="topnav">
+      <a class="nav-link" href="#home" onclick="scrollToSection('home')">Home</a>
+      <a class="nav-link" href="#about" onclick="scrollToSection('about')">About</a>
+      <a class="nav-link" href="#skills" onclick="scrollToSection('skills')">Skills</a>
+      <a class="nav-link" href="#projects" onclick="scrollToSection('projects')">Projects</a>
+      <a class="nav-link" href="#contact" onclick="scrollToSection('contact')">Contact</a>
+
+      <span class="controls" style="margin-left:12px">
+        <button id="themeBtn" class="ghost" title="Toggle theme (auto)"><i id="themeIcon" class="fas fa-adjust"></i></button>
+        <button id="downloadCv" class="btn">Download CV</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section id="home" class="panel" aria-label="Home">
+  <div class="hero-inner">
+    <div>
+      <div class="eyebrow">Hi — I build useful software & websites</div>
+      <h1>I'm <span class="highlight">Brian Gori</span></h1>
+      <div class="typing" id="typed" aria-live="polite"></div>
+      <p class="lead">I'm a passionate software/web developer and a student at Kisii University pursuing Information Technology (IT). I enjoy solving problems and building user-friendly applications using Python, HTML, CSS, Java, Flutter and JavaScript.</p>
+
+      <div class="hero-cta">
+        <button class="btn" id="btnProjects" aria-label="View projects">View Projects ➔</button>
+        <button class="ghost" id="btnResume" aria-label="Download resume">Resume</button>
+        <a class="ghost" href="https://www.linkedin.com/in/brian-gori-66369a2ba" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+
+      <div class="small-meta">Email: <a href="mailto:briangori300@gmail.com">briangori300@gmail.com</a> • Phone: 0110443341 (Kenya)</div>
+
+      <div class="down-area">
+        <button class="arrow-btn" id="arrowDown" aria-label="Scroll down"><i class="fas fa-chevron-down arrow-anim"></i></button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <!-- placeholder profile image (auto-resize + crop). Replace src later if you want -->
+      <img id="image.jpg" class="profile-img" alt="Profile">
+           src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=1600&auto=format&fit=crop&s=5b9fb1f1b6f3b3b2a3d3f3c1b2a9e5d6">
+      <div style="color:var(--muted);font-size:13px;text-align:center">Profile photo — placeholder (auto-resizes)</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="panel fade" aria-label="About">
+  <div class="about-inner">
+    <h2 style="color:var(--accent)">About</h2>
+    <p>I’m Brian, a passionate software and web developer from Kisii. I’m a student at Kisii University pursuing Information Technology and I enjoy solving problems through programming. I use Python, HTML, CSS, Java, Flutter and JavaScript to build modern, responsive solutions.</p>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="panel fade" aria-label="Skills">
+  <div style="width:100%">
+    <h2 style="color:var(--accent)">Skills</h2>
+    <div class="skills-grid" id="skillsGrid"></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="panel fade" aria-label="Projects">
+  <div style="width:100%">
+    <h2 style="color:var(--accent)">Projects</h2>
+    <div class="projects-list">
+      <!-- Project 1 -->
+      <div class="project-item">
+        <div class="project-row">
+          <img class="project-thumb" src="https://images.unsplash.com/photo-1509395176047-4a66953fd231?q=80&w=1200&auto=format&fit=crop&s=e8a2e8b14f9aa0f4bca0ea3ea2f8b2b0" alt="Project 1">
+          <div class="project-content">
+            <h3>Online Booking System</h3>
+            <div class="project-meta">React · Node.js · MySQL</div>
+            <p>A full-stack booking application with user authentication, availability checks, and payment integration. Admin panel for managing bookings and schedules.</p>
+            <div class="project-actions">
+              <a class="btn" href="#" target="_blank" rel="noopener">View Project</a>
+              <a class="ghost" href="#" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2 (reverse layout) -->
+      <div class="project-item">
+        <div class="project-row reverse">
+          <div class="project-content">
+            <h3>Portfolio Website</h3>
+            <div class="project-meta">HTML · CSS · JavaScript</div>
+            <p>Responsive personal site showcasing work, skills, and contact. Includes theme toggle, animations, and smooth scrolling.</p>
+            <div class="project-actions">
+              <a class="btn" href="#" target="_blank" rel="noopener">View Project</a>
+              <a class="ghost" href="#" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+          <img class="project-thumb" src="https://images.unsplash.com/photo-1525186402429-16f7b6a37a99?q=80&w=1200&auto=format&fit=crop&s=5dd0c6b5b9e0f7a8b6f9e9b9ae7c4f1f" alt="Project 2">
+        </div>
+      </div>
+
+      <!-- Project 3 -->
+      <div class="project-item">
+        <div class="project-row">
+          <img class="project-thumb" src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?q=80&w=1200&auto=format&fit=crop&s=3c6b5f4a2d2a6f8b7e3f5d5c4b3a1d6c" alt="Project 3">
+          <div class="project-content">
+            <h3>Cross-platform App (Flutter)</h3>
+            <div class="project-meta">Flutter · Dart · Firebase</div>
+            <p>A cross-platform mobile app built with Flutter. Offline caching, push notifications, and polished UI optimized for Android & iOS.</p>
+            <div class="project-actions">
+              <a class="btn" href="#" target="_blank" rel="noopener">View Project</a>
+              <a class="ghost" href="#" target="_blank" rel="noopener">GitHub</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="panel fade" aria-label="Contact">
+  <div class="contact-inner">
+    <h2 style="color:var(--accent)">Contact</h2>
+    <p>Want to work together? Reach out via email or LinkedIn — I usually respond quickly.</p>
+    <div class="contact-actions">
+      <a class="btn" href="mailto:briangori300@gmail.com">Email Me</a>
+      <a class="ghost" href="https://www.linkedin.com/in/brian-gori-66369a2ba" target="_blank">LinkedIn</a>
+      <button class="ghost" id="cvBtn">Download CV</button>
+    </div>
+  </div>
+</section>
+
+<footer style="padding:36px 20px; text-align:center; color:var(--muted);">
+  © 2025 Brian Gori • Built with ❤️ using HTML, CSS & JavaScript
+</footer>
+
+<script>
+/* -------------------------
+   Data: skills + icons
+   ------------------------- */
+const SKILLS = [
+  {name:'Python', level:60, iconHtml:'<i class="fab fa-python"></i>'},
+  {name:'HTML & CSS', level:70, iconHtml:'<i class="fab fa-html5"></i>'},
+  {name:'Java', level:70, iconHtml:'<i class="fab fa-java"></i>'},
+  {name:'Flutter', level:50, iconHtml:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' width='22' height='22'><path fill='#8b5cf6' d='M127.9 3.7L128 3.8 128 128.1 248.4 8.8 238.6 0 128 111.3 17.4 0 7.6 8.8 128 128.1 128 3.8z'/></svg>`},
+  {name:'JavaScript', level:40, iconHtml:'<i class="fab fa-js-square"></i>'}
+];
+
+/* -------------------------
+   Typing effect
+   ------------------------- */
+(function typing(){
+  const el = document.getElementById('typed');
+  const phrases = ["I design & build software.", "I create responsive websites.", "I love solving problems with code."];
+  let pi=0, ci=0, del=false;
+  function step(){
+    const p = phrases[pi];
+    if(!del){
+      ci++; el.textContent = p.slice(0,ci);
+      if(ci===p.length){ del=true; setTimeout(step,900); return; }
+    } else {
+      ci--; el.textContent = p.slice(0,ci);
+      if(ci===0){ del=false; pi=(pi+1)%phrases.length; }
+    }
+    setTimeout(step, del?40:80);
+  }
+  step();
+})();
+
+/* -------------------------
+   Render skills and animate bars
+   ------------------------- */
+(function renderSkills(){
+  const grid = document.getElementById('skillsGrid');
+  SKILLS.forEach(s=>{
+    const node = document.createElement('div');
+    node.className = 'skill fade';
+    node.innerHTML = `<div class="icon">${s.iconHtml}</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;gap:8px">
+          <h4 style="margin:0">${s.name}</h4>
+          <div style="margin-left:auto;color:var(--muted);font-weight:700">${s.level}%</div>
+        </div>
+        <div class="bar-wrap" aria-hidden="true"><div class="bar" data-level="${s.level}"></div></div>
+      </div>`;
+    grid.appendChild(node);
+  });
+
+  const bars = document.querySelectorAll('.bar');
+  const io = new IntersectionObserver((entries, obs)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const el = entry.target;
+        const lvl = el.getAttribute('data-level') || 60;
+        el.style.width = lvl + '%';
+        obs.unobserve(el);
+      }
+    });
+  }, {threshold:0.25});
+  bars.forEach(b=> io.observe(b));
+})();
+
+/* -------------------------
+   Fade-in sections
+   ------------------------- */
+(function fadeIn(){
+  const els = document.querySelectorAll('.fade');
+  const io = new IntersectionObserver((entries, obs)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){ entry.target.classList.add('show'); obs.unobserve(entry.target); }
+    });
+  }, {threshold:0.16});
+  els.forEach(e=> io.observe(e));
+})();
+
+/* -------------------------
+   Progress bar (based on body scroll)
+   ------------------------- */
+(function progressBar(){
+  const bar = document.getElementById('progress');
+  function update(){
+    const sc = window.scrollY;
+    const dh = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = dh>0 ? (sc/dh)*100 : 0;
+    bar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', update, {passive:true});
+  update();
+})();
+
+/* -------------------------
+   Sticky nav highlight (sections on viewport)
+   ------------------------- */
+(function navHighlight(){
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav-link');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const id = entry.target.id;
+        links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#'+id));
+      }
+    });
+  }, {threshold:0.6});
+  sections.forEach(s=> io.observe(s));
+})();
+
+/* -------------------------
+   Theme toggle (auto + persist)
+   ------------------------- */
+(function themeToggle(){
+  const btn = document.getElementById('themeBtn');
+  const icon = document.getElementById('themeIcon');
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const saved = localStorage.getItem('site-theme'); // 'light' or 'dark'
+  function apply(mode){
+    if(mode === 'light'){ document.documentElement.classList.add('light'); icon.className='fas fa-sun'; }
+    else { document.documentElement.classList.remove('light'); icon.className='fas fa-moon'; }
+  }
+  if(saved === 'light') apply('light');
+  else if(saved === 'dark') apply('dark');
+  else apply(prefersDark ? 'dark' : 'light');
+
+  btn.addEventListener('click', ()=>{
+    const cur = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+    const next = cur === 'light' ? 'dark' : 'light';
+    apply(next);
+    localStorage.setItem('site-theme', next === 'light' ? 'light' : 'dark');
+  });
+})();
+
+/* -------------------------
+   Download CV (text)
+   ------------------------- */
+function downloadResume(){
+  const skillsText = SKILLS.map(s => `${s.name} — ${s.level}%`).join('\n');
+  const content = `Brian Gori\nSoftware / Web Developer\n\nEmail: briangori300@gmail.com\nPhone: 0110443341\n\nBio:\nI'm a passionate software/web developer and a student at Kisii University pursuing IT. I like solving problems and programming.\n\nSkills:\n${skillsText}\n\nProjects:\n- Online Booking System (React, Node.js, MySQL)\n- Portfolio Website (HTML, CSS, JavaScript)\n- Cross-platform App (Flutter)\n`;
+  const blob = new Blob([content], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'Brian-Gori-Resume.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+document.getElementById('downloadCv').addEventListener('click', downloadResume);
+document.getElementById('btnResume').addEventListener('click', downloadResume);
+document.getElementById('cvBtn').addEventListener('click', downloadResume);
+
+/* -------------------------
+   Buttons: arrow & view projects
+   ------------------------- */
+document.getElementById('arrowDown').addEventListener('click', ()=> scrollToSection('about'));
+document.getElementById('btnProjects').addEventListener('click', ()=> scrollToSection('projects'));
+
+/* helper: scroll to section by id */
+function scrollToSection(id){
+  const el = document.getElementById(id);
+  if(!el) return;
+  // use offsetTop for smooth scroll
+  window.scrollTo({ top: el.offsetTop - 8, behavior: 'smooth' });
+}
+
+/* accessibility keyboard focus hint */
+(function focusHint(){
+  function onFirstTab(e){ if(e.key === 'Tab'){ document.body.classList.add('user-is-tabbing'); window.removeEventListener('keydown', onFirstTab); } }
+  window.addEventListener('keydown', onFirstTab);
+})();
+</script>
+</body>
+</html>
